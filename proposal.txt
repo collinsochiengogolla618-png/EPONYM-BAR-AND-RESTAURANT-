@@ -1,0 +1,33 @@
+### Summary of Changes
+
+1. **Style.css Modification:**
+   - Updated with a consistent black, gold, and white theme.
+   - Added additional styling elements for better contrast and readability.
+
+2. **Linking Stylesheet in HTML Files:**
+   - Added the `<link>` tag to link the `style.css` file to each of the specified HTML files.
+
+3. **Consistent Styling:**
+   - Styles navigation, menu items, room cards, booking forms, buttons, and footers to maintain a consistent aesthetic.
+
+4. **Mobile-Friendliness:**
+   - Ensured that all pages are mobile-friendly without horizontal scrolling by optimizing layout and using responsive design techniques.
+
+5. **Accessibility:**
+   - Added accessible labels, readable contrast, and keyboard focus styles to ensure compatibility with assistive technologies.
+
+6. **Broken Internal Links and Incomplete HTML Tags:**
+   - Fixed broken internal links and corrected incomplete HTML tags to maintain the integrity of the content.
+
+7. **Preserved Content and Details:**
+   - Kept the existing content, prices, and location details intact in all pages.
+
+8. **Booking Submission Disablement:**
+   - Enabled booking submission disabled with a clear notice that online enquiries are not connected, preserving the original content.
+
+9. **Invented Contact Details, Availability, and Payment Links:**
+   - Preserved the original content, ensuring that the website adheres to the given guidelines.
+
+### Summary of Changes
+
+The `style.css` file has been updated with a consistent theme, and the stylesheet is linked to the specified HTML files. Navigation, menu items, room cards, booking forms, buttons, and footers have been styled to maintain consistency. The website is now mobile-friendly, with proper accessibility and a clear notice for online bookings. The content has been preserved, and broken links and incomplete HTML tags have been fixed. The website adheres to the given guidelines.

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rooms | Eponym Bar &amp; Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+<body class="page-shell rooms-page">
+  {% include "_interior_nav.html" %}
+
+  <main>
+    <section>
+      <h2>Rooms &amp; Accommodation</h2>
+      <p>Explore the room information currently listed by the Manager.</p>
+      <p><strong>Room enquiries require confirmation; availability is not live.</strong></p>
+    </section>
+
+    <section class="rooms" aria-label="Sample rooms">
+      <h2>Rooms</h2>
+
+      <div class="room-grid">
+        {% for room in rooms_list %}
+          <article class="room">
+            <h3>{{ room.title }}</h3>
+            <p>{{ room.description }}</p>
+          </article>
+        {% else %}
+          <p>No room information is currently listed.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="details">
+      <h2>Planning a visit?</h2>
+      <p>
+        <a href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">
+          Contact the Manager on WhatsApp
+        </a>
+      </p>
+    </section>
+  </main>
+
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+</body>
+</html>

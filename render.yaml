@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: eponym-restaurant
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
+    disk:
+      name: eponym-restaurant-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: EPONYM_DATABASE_PATH
+        value: /var/data/eponym_restaurant.sqlite3
+      - key: CV_STORAGE_PATH
+        value: /var/data/private_cvs
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini

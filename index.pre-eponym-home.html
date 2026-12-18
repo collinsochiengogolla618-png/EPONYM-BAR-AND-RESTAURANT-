@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eponym Bar &amp; Restaurant</title>
+  <link rel="stylesheet" href="{{ url_for('stylesheet') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='homepage.css') }}">
+</head>
+<body class="homepage">
+  <header>
+    <h1>Eponym Bar &amp; Restaurant</h1>
+    <p>Good food, comfortable stays, and memorable moments.</p>
+
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="{{ url_for('index') }}" aria-current="page">Home</a></li>
+        <li><a href="{{ url_for('menu') }}">Menu</a></li>
+        <li><a href="{{ url_for('rooms') }}">Rooms</a></li>
+        <li><a href="{{ url_for('login') }}">Log In</a></li>
+        <li><a href="{{ url_for('register') }}">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div
+        class="hero-image"
+        aria-hidden="true"
+        style="background-image: url('{{ url_for('static', filename='images/heropage.jpeg') }}');"
+      ></div>
+
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <h2 id="hero-title">Welcome to Eponym</h2>
+        <p>
+          Join us for delicious meals, refreshing drinks,
+          and a relaxing stay.
+        </p>
+        <div class="hero-actions">
+          <a class="btn hero-button" href="{{ url_for('rooms') }}">View Rooms</a>
+          <a class="btn hero-button hero-button-secondary" href="{{ url_for('menu') }}">Explore Menu</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Our Menu</h2>
+      <p>Explore our selection of food and drinks.</p>
+      <a class="btn" href="{{ url_for('menu') }}">View Menu</a>
+    </section>
+
+    <section class="card">
+      <h2>Our Rooms</h2>
+      <p>Discover comfortable accommodation for your next stay.</p>
+      <a class="btn" href="{{ url_for('rooms') }}">View Rooms</a>
+    </section>
+
+    <section class="card">
+      <h2>Events</h2>
+      <p>Contact our team for information about upcoming events.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; Eponym Bar &amp; Restaurant. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

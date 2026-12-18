@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu | Eponym Bar & Restaurant</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f3;
+      color: #20332b;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 32px 20px;
+      background: #173c32;
+      color: white;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(24px, 5vw, 36px);
+    }
+
+    header p {
+      margin-bottom: 0;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+      padding: 16px;
+      background: #102c24;
+    }
+
+    nav a,
+    nav button {
+      color: white;
+      font: inherit;
+      text-decoration: none;
+    }
+
+    nav a:hover,
+    nav a[aria-current="page"] {
+      text-decoration: underline;
+    }
+
+    nav form {
+      margin: 0;
+    }
+
+    nav button {
+      padding: 6px 12px;
+      border: 1px solid #9ab9a9;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 28px 20px;
+    }
+
+    section {
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .notice {
+      padding: 14px 18px;
+      border-left: 4px solid #b68727;
+      border-radius: 6px;
+      background: #fff4d8;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .menu-card {
+      padding: 24px;
+      border: 1px solid #dce5dd;
+      border-radius: 12px;
+      background: white;
+    }
+
+    .menu-card h3 {
+      margin: 0 0 8px;
+    }
+
+    .price {
+      margin: 0;
+      color: #245c43;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .details {
+      padding: 24px;
+      border-radius: 12px;
+      background: white;
+    }
+
+    .details a {
+      color: #245c43;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      padding: 24px;
+      background: #173c32;
+      color: white;
+      text-align: center;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+
+<body class="page-shell menu-page">
+  {% include "_interior_nav.html" %}
+
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <p class="notice" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    <section aria-labelledby="menu-heading">
+      <h2 id="menu-heading">Food and Drinks</h2>
+
+      <p class="notice">
+        Demonstration menu only. These sample items and prices
+        are not confirmed restaurant offerings.
+      </p>
+
+      <div class="menu-grid">
+        <article class="menu-card">
+          <h3>Spaghetti Carbonara</h3>
+          <p class="price">KSh 3,248.70</p>
+        </article>
+
+        <article class="menu-card">
+          <h3>Chicken Parmesan</h3>
+          <p class="price">KSh 3,898.70</p>
+        </article>
+
+        <article class="menu-card">
+          <h3>Caesar Salad</h3>
+          <p class="price">KSh 2,598.70</p>
+        </article>
+
+        <article class="menu-card">
+          <h3>Vegan Burger</h3>
+          <p class="price">KSh 2,078.70</p>
+        </article>
+
+        <article class="menu-card">
+          <h3>Hot Coffee</h3>
+          <p class="price">KSh 1,038.70</p>
+        </article>
+
+        <article class="menu-card">
+          <h3>Cold Brew</h3>
+          <p class="price">KSh 1,038.70</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="details">
+      <h2>Events</h2>
+      {% for event in events %}
+        <article>
+          <h3>{{ event.title }}</h3>
+          <p>{{ event.description }}</p>
+        </article>
+      {% else %}
+        <p>Please contact the restaurant for current event information.</p>
+      {% endfor %}
+    </section>
+
+    <section class="details">
+      <h2>Offers</h2>
+      {% for offer in offers %}
+        <article>
+          <h3>{{ offer.title }}</h3>
+          <p>{{ offer.description }}</p>
+        </article>
+      {% else %}
+        <p>There are no current offers listed.</p>
+      {% endfor %}
+    </section>
+
+    <section id="location" class="details">
+      <h2>Location</h2>
+      <p>Homa Bay, Kenya</p>
+    </section>
+
+    <section id="contact" class="details">
+      <h2>Contact</h2>
+      <p>Contact Dr. Ochieng Collins Ogolla:</p>
+      <p>
+        Email: <a href="mailto:Ochiengcollins156@gmail.com">Ochiengcollins156@gmail.com</a><br>
+        Phone: <a href="tel:+254792959777">+254 792 959 777</a><br>
+        WhatsApp: <a href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">+254 792 959 777</a>
+      </p>
+    </section>
+  </main>
+
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eponym Bar &amp; Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+<style>
+:root{--navy:#1f365c;--cream:#fbf7ed;--sand:#f6eedf;--tan:#cc9a6a;--text:#555f6e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:14px/1.7 Manrope,Arial,sans-serif;color:var(--text);background:var(--cream)}
+h1,h2,h3,h4{font-family:'Playfair Display',Georgia,serif;color:var(--navy);line-height:1.2}
+a{color:inherit;text-decoration:none}   
+.wrap{width:min(1140px,100% - 32px);margin:auto}
+section{padding:56px 0;scroll-margin-top:60px}
+.alt{background:var(--sand)} 
+nav{position:sticky;top:10px;z-index:20;height:76px;margin:10px auto -86px;width:min(1140px,100% - 32px);display:flex;align-items:center;gap:24px;padding:0 22px;border-radius:12px;background:rgba(51,75,110,.85);backdrop-filter:blur(8px);box-shadow:0 8px 24px #0003;color:#fff}
+.logo{font:700 28px 'Playfair Display',Georgia,serif;letter-spacing:1px}
+.menu{display:flex;gap:28px;margin:auto}
+.menu a:hover,.auth a:hover,footer a:hover{color:var(--tan)}
+.auth{display:flex;gap:16px}
+.auth form{display:block;grid-template-columns:none;gap:0;margin:0;padding:0;border-radius:0;background:none;backdrop-filter:none}
+.auth form button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.auth form button:hover{color:var(--tan)}
+#burger{display:none;margin-left:auto;background:none;border:0;color:#fff;font-size:28px;cursor:pointer}
+.hero{position:relative;min-height:640px;display:flex;align-items:center;padding:130px 0 60px;background:#53647c}
+.hero>.ph{position:absolute;inset:0;height:100%}
+.hero>.ph::before{align-items:flex-end;padding-bottom:12px}
+.hero::after{content:"";position:absolute;inset:0;background:rgba(20,30,45,.5)}
+.hero .wrap{position:relative;z-index:1;display:flex;justify-content:center;align-items:center}
+.intro{width:min(100%,900px);text-align:center;color:#fff}
+.intro h1{color:#fff;font-size:clamp(34px,4.6vw,58px);margin-bottom:18px}
+.intro p{max-width:860px;margin:0 auto;color:#fff;font-size:clamp(15px,1.8vw,18px);line-height:1.75}
+.pills{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:22px 0}
+.pills span{background:#ffffff22;border-radius:30px;padding:6px 14px;font-size:12px}
+.btn{display:inline-block;background:var(--tan);color:#fff;border:1px solid var(--tan);border-radius:10px;padding:11px 24px;font:700 13px Manrope,Arial,sans-serif;cursor:pointer;transition:.25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0003}
+.btn.out{background:none;border-color:#fff}
+.btn.line-btn{background:none;color:var(--tan)}
+.btn.sm{padding:7px 20px;border-radius:30px}
+.btn.full{display:block;width:100%;text-align:center;margin-top:12px}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;text-align:center}
+.about h2{font-size:34px;margin-bottom:14px}
+.about p{margin-bottom:14px}
+.about .ph{height:420px;border-radius:14px}
+.title{text-align:center;margin-bottom:44px}
+.title h2{font-size:34px;text-transform:uppercase}
+.title h2.line::after{content:"";display:block;width:60px;height:3px;background:var(--tan);margin:14px auto 0}
+.title p{margin-top:10px}
+.ph{position:relative;overflow:hidden;background:linear-gradient(135deg,#cfd6df,#a9b6c6);height:200px}
+.ph::before{content:attr(data-label);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1f365c;font-weight:700;font-size:13px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 28px #1f365c18;display:flex;flex-direction:column}
+.card:hover img{transform:scale(1.05)}
+.body{padding:22px 16px;flex:1;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:18px}
+.rooms{display:grid;gap:18px;margin-bottom:34px}
+.r1{grid-template-columns:2.05fr 1fr}.r2{grid-template-columns:repeat(3,1fr)}.r3{grid-template-columns:1fr 1fr}
+.room.wide{flex-direction:row}
+.room.wide .ph{width:54%;height:auto;min-height:360px}
+.room.wide .body{justify-content:center}
+.tags{display:flex;gap:16px;font-size:12px}
+.price{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+.price b{font-size:22px;font-weight:500;color:var(--navy)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card ul{list-style:none;font-size:12px;line-height:2.1}
+.more{font-weight:700;color:var(--navy);font-size:12px}
+.promo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:48px}
+.promo .ph{height:auto;min-height:300px;border-radius:14px}
+.promo>div:last-child:not(.ph){background:var(--navy);color:#e5eaf2;border-radius:14px;padding:36px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px}
+.promo h3{color:#fff;font-size:30px}
+.badge{background:#ffffff22;border-radius:20px;padding:3px 12px;font-size:11px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.amen{background:#eef0ea;border-radius:14px;padding:20px 16px;box-shadow:0 8px 20px #1f365c12}
+.amen i{display:inline-grid;place-items:center;width:36px;height:36px;background:#fff;border-radius:8px;font-style:normal;margin-bottom:14px}
+.amen h3{font-size:16px;margin-bottom:6px}
+.quote{padding:24px;gap:18px}
+.who{display:flex;align-items:center;gap:12px}
+.who i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal}
+.who small{display:block}
+.review-empty{grid-column:1/-1;max-width:520px;width:100%;margin-inline:auto;align-items:center;text-align:center}
+.location{display:grid;grid-template-columns:1fr 1.15fr;gap:36px}
+.benefits{background:var(--navy);color:#dde4ef;border-radius:14px;padding:28px 14px 14px;display:flex;flex-direction:column;gap:18px}
+.benefits h3{color:#fff;text-align:center;font-size:20px}
+.benefits>p{text-align:center}
+.benefits div{background:#ffffff1c;border-radius:8px;padding:14px}
+.benefits h4{color:#fff}
+.map{min-height:420px;border-radius:14px;overflow:hidden;background:#cfe3da;display:grid;place-items:center;font-weight:700;color:var(--navy)}
+.map iframe{width:100%;height:100%;border:0}
+.place .ph{height:220px}
+.carousel{position:relative;padding:0 20px}
+.track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:center;padding:14px 0;-webkit-overflow-scrolling:touch}
+.track .ph{flex:0 0 calc((100% - 20px)/3);height:200px;border-radius:14px;scroll-snap-align:start;transition:height .3s}
+.track .ph.mid{height:240px}
+.track .ph img{object-fit:cover}
+.track .ph{cursor:zoom-in}
+.track .ph:focus-visible,.arrow:focus-visible,.lightbox-close:focus-visible{outline:3px solid var(--tan);outline-offset:3px}
+.gallery-caption{text-align:center;margin-top:8px}
+.lightbox{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:#000d}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:94vw;max-height:88vh;object-fit:contain;border-radius:14px}
+.lightbox-close{position:fixed;top:16px;right:16px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:var(--navy);font-size:28px;line-height:1;cursor:pointer}
+.arrow{position:absolute;top:50%;translate:0 -50%;width:30px;height:30px;border-radius:50%;border:0;background:var(--navy);color:#fff;cursor:pointer;z-index:2}
+.prev{left:0}.next{right:0}
+footer{background:var(--navy);color:#dde4ef;padding:44px 0 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:28px}
+footer h4,footer .logo{color:#fff;margin-bottom:12px}
+footer .cols a{display:block}
+.cols .social-links{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.cols .manager-contact h4{margin-bottom:10px}
+.cols .manager-contact p{margin-bottom:10px}
+.copy{text-align:center;margin-top:36px;font-size:12px}
+.js .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.js .reveal.show{opacity:1;transform:none}
+@media(max-width:980px){
+ nav{flex-wrap:wrap;height:auto;min-height:66px;padding:10px 18px;margin-bottom:-76px}
+ #burger{display:block}
+ .menu,.auth{display:none;width:100%;flex-direction:column;gap:6px;margin:0}
+ nav.open .menu,nav.open .auth{display:flex}
+ .about,.location,.promo{grid-template-columns:1fr;gap:30px}
+ .cols{grid-template-columns:1fr 1fr}
+ .r1,.r2,.r3,.grid3{grid-template-columns:1fr 1fr}
+ .r1 .wide{grid-column:1/-1}
+ .grid4{grid-template-columns:1fr 1fr}
+ .track .ph{flex-basis:calc((100% - 10px)/2)}
+}
+@media(max-width:600px){
+ .r1,.r2,.r3,.grid3,.grid4,.cols{grid-template-columns:1fr}
+ .room.wide{flex-direction:column}
+ .room.wide .ph{width:100%;min-height:220px}
+ .track .ph,.track .ph.mid{flex-basis:100%;height:220px}
+}
+</style></head><body>
+<nav><a class="logo" href="{{ url_for('index') }}">EPONYM</a><button id="burger" aria-label="Open menu">&#9776;</button><div class="menu"><a href="{{ url_for('index') }}">Home</a><a href="#about">About</a><a href="{{ url_for('menu') }}">Menu</a><a href="#rooms">Rooms</a><a href="#events">Events</a><a href="#location">Location</a><a href="#contact">Contact</a></div><div class="auth">{% if current_user %}<a href="{{ url_for('account') }}">My Account</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Log Out</button></form>{% else %}<a href="{{ url_for('login') }}">Login</a><a href="{{ url_for('register') }}">Register</a>{% endif %}</div></nav>
+<main>
+<div class="hero" id="home"><div class="ph " data-label="hero.jpg"><img src="{{ url_for('static', filename='images/hero.jpg') }}" alt="" onerror="this.remove()"></div><div class="wrap">
+<div class="intro"><h1>Welcome to<br>Eponym</h1><p>Karibu Eponym, your lakeside escape in Homa Bay on the shores of Lake Victoria. Wake up to cool lake breezes and golden sunsets over Africa's largest lake. Enjoy fresh tilapia from the lake, refreshing drinks and warm Kenyan hospitality in comfortable rooms. Whether you are here for a relaxing stay, a family meal, an evening out with friends or a special event, we will make you feel at home.</p>
+<div class="pills"><span>50% off your first order</span><span>20% off every order above KSh 10,000</span><span>Lake Victoria views</span></div>
+<a class="btn" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Book Now</a> <a class="btn out" href="#rooms">View Rooms</a></div>
+</div></div>
+<section id="about"><div class="wrap about"><div class="reveal"><h2>Welcome to Eponym</h2><p>Karibu Eponym, your lakeside escape in Homa Bay on the shores of Lake Victoria. Wake up to cool lake breezes and golden sunsets over Africa's largest lake. Enjoy fresh tilapia from the lake, refreshing drinks and warm Kenyan hospitality in comfortable rooms. Whether you are here for a relaxing stay, a family meal, an evening out with friends or a special event, we will make you feel at home.</p>
+<a class="btn" href="#rooms">Our Rooms</a> <a class="btn line-btn" href="#contact">Contact Us</a></div><div class="ph reveal" data-label="about.jpg"><img src="{{ url_for('static', filename='images/about.jpg') }}" alt="Sunset over Lake Victoria in Homa Bay" onerror="this.remove()"></div></div></section>
+<section id="rooms"><div class="wrap"><header class="title reveal"><h2 class=line>Rooms</h2></header><div class="rooms r1"><article class="card room wide reveal"><div class="ph " data-label="room-1.jpg"><img src="{{ url_for('static', filename='images/room-1.jpg') }}" alt="Eponym Lake View Room" style="object-fit: cover; object-position: center;" onerror="this.remove()"></div><div class="body"><h3>Lake View Room</h3><p>A comfortable Eponym room with a warm lakeside feel.</p>
+<div class="tags"><span>Double bed</span><span>Lake view</span></div><div class="price"><span><b>KSh 600</b>/night</span><a class="btn sm" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Book</a></div></div></article><article class="card room  reveal"><div class="ph " data-label="room-2.jpg"><img src="{{ url_for('static', filename='images/room-2.jpg') }}" alt="Eponym Sunset Room" style="object-fit: cover; object-position: center;" onerror="this.remove()"></div><div class="body"><h3>Sunset Room</h3><p>A cosy, relaxing room for a restful night.</p>
+<div class="tags"><span>Double bed</span><span>Bedside lamps</span></div><div class="price"><span><b>KSh 600</b>/night</span><a class="btn sm" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Book</a></div></div></article></div><div class="rooms r2"><article class="card room  reveal"><div class="ph " data-label="room-3.jpg"><img src="{{ url_for('static', filename='images/room-3.jpg') }}" alt="Eponym Executive Room" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Executive Room</h3><p>Spacious, stylish room ideal for business or leisure.</p>
+<div class="tags"><span>Queen Bed</span><span>Work Desk</span></div><div class="price"><span><b>KSh 7,500</b>/night</span><a class="btn sm" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Book</a></div></div></article><article class="card room  reveal"><div class="ph " data-label="room-4.jpg"><img src="{{ url_for('static', filename='images/room-4.jpg') }}" alt="Eponym Deluxe Room" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Deluxe Room</h3><p>Elegant room with modern comfort and a relaxing setting.</p>
+<div class="tags"><span>Queen Bed</span><span>Smart TV</span></div><div class="price"><span><b>KSh 6,500</b>/night</span><a class="btn sm" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Book</a></div></div></article><article class="card room  reveal"><div class="ph " data-label="room-5.jpg"><img src="{{ url_for('static', filename='images/room-5.jpg') }}" alt="Eponym Family Suite" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Family Suite</h3><p>Perfect for families, with extra space and comfort.</p>
+<div class="tags"><span>Two Beds</span><span>Smart TV</span></div><div class="price"><span><b>KSh 10,000</b>/night</span><a class="btn sm" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Book</a></div></div></article></div><div class="rooms r3"><article class="card room  reveal"><div class="ph " data-label="room-6.jpg"><img src="{{ url_for('static', filename='images/room-6.jpg') }}" alt="Eponym Jacuzzi Suite" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Jacuzzi Suite</h3><p>Luxury suite with a private jacuzzi and premium amenities.</p>
+<div class="tags"><span>King Bed</span><span>Jacuzzi</span></div><div class="price"><span><b>KSh 12,000</b>/night</span><a class="btn sm" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Book</a></div></div></article><article class="card room  reveal"><div class="ph " data-label="room-7.jpg"><img src="{{ url_for('static', filename='images/room-7.jpg') }}" alt="Eponym Presidential Suite" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Presidential Suite</h3><p>Our finest suite with top-tier luxury and exclusive services.</p>
+<div class="tags"><span>King Bed</span><span>Lounge Area</span></div><div class="price"><span><b>KSh 18,000</b>/night</span><a class="btn sm" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Book</a></div></div></article></div></div></section>
+<section id="events"><div class="wrap"><header class="title reveal"><h2 class=line>Events</h2></header><div class="grid3"><article class="card reveal"><div class="ph " data-label="event-1.jpg"><img src="{{ url_for('static', filename='images/event-1.jpg') }}" alt="Parties and Celebrations" style="object-fit: cover; object-position: left top;" onerror="this.remove()"></div><div class="body"><h3>Parties &amp; Celebrations</h3><p>Birthdays, weddings, and special occasions in style.</p>
+<ul><li>Large Capacity</li><li>Drinks &amp; Dining</li></ul><div class="price"><span><b>From KSh 6,000</b> /event</span></div><a class="more" href="#contact">Explore details &rarr;</a></div></article><article class="card reveal"><div class="ph " data-label="event-2.jpg"><img src="{{ url_for('static', filename='images/event-2.jpg') }}" alt="Disco Night" style="object-fit: cover; object-position: left top;" onerror="this.remove()"></div><div class="body"><h3>Disco Night</h3><p>Dance, vibe and enjoy the ultimate night out.</p>
+<ul><li>Top DJs</li><li>Premium Drinks</li></ul><div class="price"><span><b>From KSh 7,000</b> /entry</span></div><a class="more" href="#contact">Explore details &rarr;</a></div></article><article class="card reveal"><div class="ph " data-label="event-3.jpg"><img src="{{ url_for('static', filename='images/event-3.jpg') }}" alt="Meetings and Conferences" style="object-fit: cover; object-position: left top;" onerror="this.remove()"></div><div class="body"><h3>Meetings &amp; Conferences</h3><p>Professional spaces for successful meetings and events.</p>
+<ul><li>Meeting Room</li><li>Free WiFi</li></ul><div class="price"><span><b>From KSh 10,000</b> /session</span></div><a class="more" href="#contact">Explore details &rarr;</a></div></article><article class="card reveal"><div class="ph " data-label="event-4.jpg"><img src="{{ url_for('static', filename='images/event-4.jpg') }}" alt="Private Events" style="object-fit: cover; object-position: left top;" onerror="this.remove()"></div><div class="body"><h3>Private Events</h3><p>Exclusive events in a classy and comfortable setting.</p>
+<ul><li>Privacy</li><li>Premium Service</li></ul><div class="price"><span><b>From KSh 6,000</b> /event</span></div><a class="more" href="#contact">Explore details &rarr;</a></div></article><article class="card reveal"><div class="ph " data-label="event-5.jpg"><img src="{{ url_for('static', filename='images/event-5.jpg') }}" alt="Club Night" style="object-fit: cover; object-position: left top;" onerror="this.remove()"></div><div class="body"><h3>Club Night</h3><p>Good music, great company and amazing vibes.</p>
+<ul><li>Live DJ</li><li>Cocktails</li></ul><div class="price"><span><b>From KSh 7,000</b> /night</span></div><a class="more" href="#contact">Explore details &rarr;</a></div></article><article class="card reveal"><div class="ph " data-label="event-6.jpg"><img src="{{ url_for('static', filename='images/event-6.jpg') }}" alt="Corporate Events" style="object-fit: cover; object-position: left top;" onerror="this.remove()"></div><div class="body"><h3>Corporate Events</h3><p>Product launches, team building and business events.</p>
+<ul><li>Business Setup</li><li>Team Bonding</li></ul><div class="price"><span><b>From KSh 10,000</b> /event</span></div><a class="more" href="#contact">Explore details &rarr;</a></div></article></div></div></section>
+{% set offers = offers|default([
+  {'title':'2-Night Saver','description':'Stay 2 nights and get 20% off your room.','old':6000,'new':4800,'button':'Book Now'},
+  {'title':'Deluxe Escape','description':'2 nights in our Deluxe Room at 20% off.','old':6500,'new':5200,'button':'Reserve Today'},
+  {'title':'Executive Stay','description':'2 nights in our Executive Room at 20% off.','old':7500,'new':6000,'button':'Book Early'}
+]) %}
+<section id="offers"><div class="wrap"><header class="title reveal"><h2 class=line>Offers</h2></header><div class="grid3"><article class="card reveal"><div class="ph " data-label="offer-1.jpg"><img src="{{ url_for('static', filename='images/offer-1.jpg') }}" alt="2-Night Saver" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>{{ offers[0].title }}</h3><p>{{ offers[0].description }}</p>
+<div class="price"><span><s>KSh {{ "{:,}".format(offers[0].old) }}</s> <b>KSh {{ "{:,}".format(offers[0].new) }}</b> per night</span></div><small>Valid until 31 January 2027</small><a class="btn full" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">{{ offers[0].button }}</a></div></article><article class="card reveal"><div class="ph " data-label="offer-2.jpg"><img src="{{ url_for('static', filename='images/offer-2.jpg') }}" alt="Deluxe Escape" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>{{ offers[1].title }}</h3><p>{{ offers[1].description }}</p>
+<div class="price"><span><s>KSh {{ "{:,}".format(offers[1].old) }}</s> <b>KSh {{ "{:,}".format(offers[1].new) }}</b> per night</span></div><small>Valid until 31 January 2027</small><a class="btn full" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">{{ offers[1].button }}</a></div></article><article class="card reveal"><div class="ph " data-label="offer-3.jpg"><img src="{{ url_for('static', filename='images/offer-3.jpg') }}" alt="Executive Stay" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>{{ offers[2].title }}</h3><p>{{ offers[2].description }}</p>
+<div class="price"><span><s>KSh {{ "{:,}".format(offers[2].old) }}</s> <b>KSh {{ "{:,}".format(offers[2].new) }}</b> per night</span></div><small>Valid until 31 January 2027</small><a class="btn full" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">{{ offers[2].button }}</a></div></article></div>
+<div class="promo reveal"><div class="ph " data-label="promo.jpg"><img src="{{ url_for('static', filename='images/promo.jpg') }}" alt="Stay 2 Nights, Save 20%" style="object-fit: cover;" onerror="this.remove()"></div><div><span class="badge">Limited Time Offer</span><h3>Stay 2 Nights, Save 20%</h3><p>Rooms from KSh 4,800 per night when you book 2 nights. Normal price from KSh 6,000. Valid until 31 January 2027.</p><a class="btn" href="https://wa.me/254792959777" target="_blank" rel="noopener noreferrer">Claim Offer</a></div></div></div></section>
+<section id="amenities" class="alt"><div class="wrap"><header class="title reveal"><h2>Amenities</h2><p>Everything designed for your comfort.</p></header><div class="grid4"><article class="amen reveal"><i>🍽️</i><h3>Restaurant</h3><p>Enjoy fresh tilapia and Kenyan favourites in a relaxed lakeside setting.</p></article><article class="amen reveal"><i>🍹</i><h3>Bar</h3><p>Unwind with cold drinks and cocktails with friends. 18+ for alcohol.</p></article><article class="amen reveal"><i>🛏️</i><h3>Accommodation</h3><p>Comfortable rooms and suites for a restful stay.</p></article><article class="amen reveal"><i>🎉</i><h3>Events Space</h3><p>A venue for parties, meetings, private and corporate events.</p></article><article class="amen reveal"><i>🚗</i><h3>Parking</h3><p>Convenient parking for our guests.</p></article><article class="amen reveal"><i>📶</i><h3>WiFi</h3><p>Stay connected during your visit.</p></article><article class="amen reveal"><i>🛎️</i><h3>Room Service</h3><p>Have food and drinks brought to your room.</p></article><article class="amen reveal"><i>🌴</i><h3>Outdoor Area</h3><p>Relax outdoors and enjoy the lake breeze.</p></article></div></div></section>
+<section id="testimonials" class="alt"><div class="wrap"><header class="title reveal"><h2>Testimonials</h2><p>What our guests say.</p></header><div class="grid3">{% set visible_reviews = reviews|default([])|selectattr('quote')|list %}{% for review in visible_reviews %}<article class="card quote reveal"><p>{{ review.quote }}</p><div class="who"><i>{{ review.name[:1] }}</i><div><b>{{ review.name }}</b><small>{{ review.town }}</small></div></div></article>{% else %}<article class="card quote reveal review-empty"><h3>Share Your Experience</h3><p>Stayed, dined or celebrated with us? We'd love to hear how it went.</p><a class="btn" href="https://wa.me/254792959777?text=Hello%20Eponym%2C%20here%20is%20my%20feedback%3A" target="_blank" rel="noopener noreferrer">Send Feedback</a></article>{% endfor %}</div></div></section>
+<section id="location"><div class="wrap location"><div class="benefits reveal"><h3>Prime Location Benefits</h3><p>Find us at Ndhuru Beach, Homa Bay, on the shores of Lake Victoria.</p><div><h4>Lakeside Setting</h4><p>Relax beside Lake Victoria</p></div><div><h4>Beautiful Sunsets</h4><p>Enjoy golden evenings by the water</p></div><div><h4>Fresh Lake Fish</h4><p>Tilapia served in our restaurant</p></div><div><h4>Events by the Lake</h4><p>Parties, meetings and private functions</p></div><a class="btn" href="https://maps.app.goo.gl/y8m6p5uWDodp3RDt9" target="_blank" rel="noopener noreferrer">Get Directions</a></div>
+<div class="map reveal"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5413.051624653837!2d34.415779676162174!3d-0.5136195994813606!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x19d4d706096e2e9b%3A0x6dc5eecd6843a0f8!2sNdhuru%20Beach!5e1!3m2!1sen!2ske!4v1797085971158!5m2!1sen!2ske" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Map to Eponym"></iframe></div></div></section>
+<section id="nearby"><div class="wrap"><header class="title reveal"><h2>Places to Visit During Your Stay</h2></header><div class="grid3"><article class="card place reveal"><div class="ph " data-label="Homa Bay Pier"><img src="{{ url_for('static', filename='images/destinations/homa-bay-pier.jpg') }}" alt="Homa Bay Pier and waterfront" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Homa Bay Pier</h3><p>Take in the views across Lake Victoria and watch the boats by the waterfront.</p></div></article><article class="card place reveal"><div class="ph " data-label="Cold Springs Hotel"><img src="{{ url_for('static', filename='images/destinations/cold-springs-hotel.jpg') }}" alt="Cold Springs Hotel in Homa Bay" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Cold Springs Hotel</h3><p>A well-known local hotel and a handy landmark for visitors.</p></div></article><article class="card place reveal"><div class="ph " data-label="Homa Bay Tourist Hotel"><img src="{{ url_for('static', filename='images/destinations/homa-bay-tourist-hotel.jpg') }}" alt="Homa Bay Tourist Hotel" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Homa Bay Tourist Hotel</h3><p>A familiar hotel in Homa Bay, near the lake.</p></div></article><article class="card place reveal"><div class="ph " data-label="Ruma National Park"><img src="{{ url_for('static', filename='images/destinations/ruma-national-park.jpg') }}" alt="Giraffes at Ruma National Park" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Ruma National Park</h3><p>Home of the rare roan antelope and Rothschild giraffe. About 30 km from Homa Bay town.</p></div></article><article class="card place reveal"><div class="ph " data-label="Asego Hill"><img src="{{ url_for('static', filename='images/destinations/asego-hill.jpg') }}" alt="Trail across Asego Hill" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Asego Hill</h3><p>Climb for wide views over the town and lake. Just beyond Homa Bay town.</p></div></article><article class="card place reveal"><div class="ph " data-label="Simbi Nyaima"><img src="{{ url_for('static', filename='images/destinations/simbi-nyaima.jpg') }}" alt="Flamingos on Lake Simbi Nyaima" style="object-fit: cover;" onerror="this.remove()"></div><div class="body"><h3>Simbi Nyaima</h3><p>A scenic crater lake known for its birdlife and local legend.</p></div></article></div></div></section>
+<section id="gallery" class="alt"><div class="wrap"><header class="title reveal"><h2>Gallery</h2><p>A look at our rooms, food and spaces.</p></header><div class="carousel"><button class="arrow prev" aria-label="Previous">&#8249;</button><div class="track">{% for image_number in range(1, 15) %}<div class="ph " data-label="gallery-{{ image_number }}.jpg" tabindex="0" role="button" aria-label="View gallery image {{ image_number }}"><img src="{{ url_for('static', filename='images/gallery-' ~ image_number ~ '.jpg') }}" alt="Gallery view {{ image_number }}" loading="lazy" onerror="this.remove()"></div>{% endfor %}</div><button class="arrow next" aria-label="Next">&#8250;</button></div><p class="gallery-caption">Design preview</p></div></section>
+<div class="lightbox" id="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Expanded gallery image" hidden><button class="lightbox-close" type="button" aria-label="Close image">&times;</button><img alt=""></div>
+</main>
+<footer id="contact"><div class="wrap"><div class="cols"><div><div class="logo">EPONYM</div><p>Warm Kenyan hospitality on the shores of Lake Victoria.</p></div>
+<div><h4>Quick Links</h4><a href="{{ url_for('index') }}">Home</a><a href="#about">About</a><a href="{{ url_for('menu') }}">Menu</a><a href="#rooms">Rooms</a><a href="#events">Events</a><a href="#location">Location</a><a href="#contact">Contact</a></div><div><h4>Our Services</h4><a href="#rooms">Rooms</a><a href="#events">Event Hosting</a><a href="#offers">Special Offers</a><a href="{{ url_for('menu') }}">Restaurant</a><a href="{{ url_for('menu') }}">Bar</a></div>{% include "_manager_contact.html" %}</div>
+<p class="copy">&copy; <span id="year"></span> Eponym Bar &amp; Restaurant. All Rights Reserved.</p></div></footer>
+{% include "_floating_whatsapp.html" %}
+<script>
+const $=s=>document.querySelector(s);
+$('#year').textContent=new Date().getFullYear();
+$('#burger').onclick=()=>$('nav').classList.toggle('open');
+document.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>$('nav').classList.remove('open')));
+const track=$('#gallery .track');
+const galleryItems=[...track.children];
+const lightbox=$('#gallery-lightbox');
+const lightboxImage=lightbox.querySelector('img');
+const lightboxClose=lightbox.querySelector('.lightbox-close');
+let lastFocusedGalleryItem=null;
+function mid(){const c=track.getBoundingClientRect(),x=c.left+c.width/2;let best,d=1e9;galleryItems.forEach(p=>{p.classList.remove('mid');const r=p.getBoundingClientRect(),n=Math.abs(r.left+r.width/2-x);if(n<d){d=n;best=p}});if(best)best.classList.add('mid')}
+track.addEventListener('scroll',mid);window.addEventListener('resize',mid);mid();
+function visibleCount(){return window.matchMedia('(max-width: 600px)').matches?1:window.matchMedia('(max-width: 980px)').matches?2:3}
+function stepWidth(){const style=getComputedStyle(track);return galleryItems[0].getBoundingClientRect().width+(parseFloat(style.gap)||0)}
+function move(direction){const count=visibleCount(),current=Math.round(track.scrollLeft/stepWidth());let target;if(direction>0){const next=current+count;target=next>=galleryItems.length?0:Math.min(next,galleryItems.length-count)}else{target=current-count;if(target<0)target=galleryItems.length-count}const firstLeft=galleryItems[0].getBoundingClientRect().left,targetLeft=galleryItems[target].getBoundingClientRect().left;track.scrollTo({left:track.scrollLeft+targetLeft-firstLeft,behavior:'smooth'})}
+$('.prev').onclick=()=>move(-1);$('.next').onclick=()=>move(1);
+function openLightbox(item){const image=item.querySelector('img');if(!image)return;lastFocusedGalleryItem=item;lightboxImage.src=image.currentSrc||image.src;lightboxImage.alt=image.alt;lightbox.hidden=false;document.body.style.overflow='hidden';lightboxClose.focus()}
+function closeLightbox(){if(lightbox.hidden)return;lightbox.hidden=true;lightboxImage.removeAttribute('src');document.body.style.overflow='';if(lastFocusedGalleryItem)lastFocusedGalleryItem.focus()}
+galleryItems.forEach(item=>{item.addEventListener('click',()=>openLightbox(item));item.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(item)}})});
+lightboxClose.addEventListener('click',closeLightbox);lightbox.addEventListener('click',event=>{if(event.target===lightbox)closeLightbox()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeLightbox()});
+if('IntersectionObserver' in window){document.documentElement.classList.add('js');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));}
+</script></body></html>
