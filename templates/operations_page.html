@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} | Eponym</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+<body class="page-shell operations-page">
+  {% include "_interior_nav.html" %}
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <p class="operations-notice" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    <h1>{{ page_title }}</h1>
+    <p>{{ page_description }}</p>
+
+    {% if page_key == "needs" %}
+      <section class="operations-card">
+        <h2>Submit a Need</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Item <input name="item" maxlength="120" required></label>
+          <label>Quantity <input name="quantity" type="number" min="0.01" step="any" required></label>
+          <label>Unit <input name="unit" maxlength="30" placeholder="e.g. pieces, kg"></label>
+          <label>Reason <textarea name="reason" maxlength="500" required></textarea></label>
+          <label>Urgency
+            <select name="urgency">
+              <option value="low">Low</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <button type="submit">Send to Manager</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {% if page_key == "staff" %}
+      {% if can_set_away %}
+        <section class="operations-card">
+          <h2>Manager Availability</h2>
+          <p>Current status: {{ "Away" if manager_away else "Available" }}.</p>
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="toggle_manager_away">
+            <button type="submit">Mark Manager {{ "Available" if manager_away else "Away" }}</button>
+          </form>
+        </section>
+      {% endif %}
+      {% if can_manage_tasks %}
+        <section class="operations-card">
+          <h2>Assign a Task</h2>
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="create_task">
+            <label>Task title <input name="title" maxlength="160" required></label>
+            <label>Description <textarea name="description" maxlength="1000"></textarea></label>
+            <label>Assign to
+              <select name="assigned_to" required>
+                {% for employee in employees %}
+                  <option value="{{ employee.id }}">{{ employee.email }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Due date <input name="due_at" type="date"></label>
+            <button type="submit">Assign Task</button>
+          </form>
+        </section>
+      {% endif %}
+      {% if can_manage_schedules %}
+        <section class="operations-card">
+          <h2>Schedule a Shift</h2>
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="create_schedule">
+            <label>Employee
+              <select name="staff_id" required>
+                {% for employee in employees %}
+                  <option value="{{ employee.id }}">{{ employee.email }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Date <input name="shift_date" type="date" required></label>
+            <label>Start <input name="start_time" type="time" required></label>
+            <label>End <input name="end_time" type="time" required></label>
+            <label>Notes <input name="notes" maxlength="500"></label>
+            <button type="submit">Save Shift</button>
+          </form>
+        </section>
+      {% endif %}
+      <section>
+        <h2>My / Staff Tasks</h2>
+        {% if records %}
+          {% for row in records %}
+            <article class="operations-card">
+              <h3>{{ row.title }}</h3>
+              <p>{{ row.description }}</p>
+              <p>{{ row.assignee_email }} · {{ row.status }}{% if row.due_at %} · Due {{ row.due_at }}{% endif %}</p>
+              {% if row.assigned_to == current_user.id and row.status != "completed" %}
+                <form method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="complete_task">
+                  <input type="hidden" name="task_id" value="{{ row.id }}">
+                  <button type="submit">Mark Finished</button>
+                </form>
+              {% endif %}
+            </article>
+          {% endfor %}
+        {% else %}
+          <p>No tasks to display.</p>
+        {% endif %}
+      </section>
+      <section>
+        <h2>My / Staff Shifts</h2>
+        {% for shift in schedules %}
+          <article class="operations-card">
+            <p><strong>{{ shift.shift_date }}</strong> · {{ shift.start_time }}–{{ shift.end_time }}</p>
+            <p>{{ shift.staff_email }}{% if shift.notes %} · {{ shift.notes }}{% endif %}</p>
+          </article>
+        {% else %}
+          <p>No shifts to display.</p>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if page_key == "purchases" %}
+      {% for row in records %}
+        <article class="operations-card">
+          <h2>{{ row.item }} — {{ row.quantity }} {{ row.unit }}</h2>
+          <p>{{ row.reason }} · {{ row.status }} · Requested by {{ row.requester_email }}</p>
+          {% if can_pay and row.status == "approved" %}
+            <form method="post" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="pay">
+              <input type="hidden" name="purchase_id" value="{{ row.id }}">
+              <label>Paid amount (KSh) <input name="amount" type="number" min="0.01" step="0.01" required></label>
+              <label>Reference <input name="reference" maxlength="120"></label>
+              <button type="submit">Record Payment</button>
+            </form>
+          {% endif %}
+          {% if can_receive and row.status == "paid" %}
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="receive">
+              <input type="hidden" name="purchase_id" value="{{ row.id }}">
+              <button type="submit">Record Items Received</button>
+            </form>
+          {% endif %}
+        </article>
+      {% else %}
+        <p>No approved purchases.</p>
+      {% endfor %}
+    {% endif %}
+
+    {% if page_key == "stock" %}
+      {% if low_stock %}
+        <section class="operations-notice" aria-live="polite">
+          <h2>Low Stock</h2>
+          <ul>{% for item in low_stock %}
+            <li>{{ item.name }}: {{ item.quantity }} {{ item.unit }} (threshold {{ item.low_stock_threshold }})</li>
+          {% endfor %}</ul>
+        </section>
+      {% endif %}
+      {% if can_manage %}
+        <section class="operations-card">
+          <h2>Add Stock Item</h2>
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="add">
+            <label>Name <input name="name" maxlength="120" required></label>
+            <label>Quantity <input name="quantity" type="number" min="0" step="any" required></label>
+            <label>Unit <input name="unit" maxlength="30"></label>
+            <label>Low-stock threshold <input name="threshold" type="number" min="0" step="any" required></label>
+            <button type="submit">Add Item</button>
+          </form>
+        </section>
+        <section class="operations-card">
+          <h2>Record Stock Movement</h2>
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="movement">
+            <label>Item
+              <select name="item_id" required>
+                {% for item in records %}
+                  <option value="{{ item.id }}">{{ item.name }} ({{ item.quantity }} {{ item.unit }})</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Movement
+              <select name="movement_type">
+                <option value="received">Received</option>
+                <option value="used">Used</option>
+              </select>
+            </label>
+            <label>Quantity <input name="quantity" type="number" min="0.01" step="any" required></label>
+            <label>Note <input name="note" maxlength="500"></label>
+            <button type="submit">Record Movement</button>
+          </form>
+        </section>
+      {% endif %}
+      {% if records %}
+        <section>
+          <h2>Current Stock</h2>
+          <div class="operations-table-wrap">
+            <table class="operations-table">
+              <thead><tr>{% for column in columns %}<th>{{ column.replace("_", " ")|title }}</th>{% endfor %}{% if can_manage %}<th>Actions</th>{% endif %}</tr></thead>
+              <tbody>
+                {% for row in records %}
+                  <tr>
+                    {% for column in columns %}<td>{{ row[column] if row[column] is not none else "—" }}</td>{% endfor %}
+                    {% if can_manage %}
+                      <td>
+                        <form method="post">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <input type="hidden" name="action" value="edit">
+                          <input type="hidden" name="item_id" value="{{ row.id }}">
+                          <label>Name <input name="name" maxlength="120" value="{{ row.name }}" required></label>
+                          <label>Unit <input name="unit" maxlength="30" value="{{ row.unit }}"></label>
+                          <label>Low-stock threshold <input name="threshold" type="number" min="0" step="any" value="{{ row.low_stock_threshold }}" required></label>
+                          <button type="submit">Update Item</button>
+                        </form>
+                      </td>
+                    {% endif %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% endif %}
+      {% if movements %}
+        <section>
+          <h2>Recent Stock Movements</h2>
+          {% for movement in movements %}
+            <p>{{ movement.created_at }} · {{ movement.item_name }} · {{ movement.movement_type }} {{ movement.quantity }} · {{ movement.recorded_by_email }}</p>
+          {% endfor %}
+        </section>
+      {% endif %}
+    {% endif %}
+
+    {% if page_key == "my_requests" %}
+      <section class="operations-card">
+        <h2>Submit a Request</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Subject <input name="subject" maxlength="160" required></label>
+          <label>Message <textarea name="message" maxlength="2000" required></textarea></label>
+          <button type="submit">Submit Request</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {% if page_key == "my_orders" %}
+      <section class="operations-notice">
+        <strong>Sample enquiry only.</strong> Prices are from the demonstration menu.
+        No order is confirmed and no payment or delivery is arranged.
+      </section>
+      <section class="operations-card">
+        <h2>Choose Menu Items</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% for item, price in menu_items.items() %}
+            <label>{{ item }} — KSh {{ "%.2f"|format(price) }}
+              <input name="quantity_{{ item }}" type="number" min="0" max="20" value="0">
+            </label>
+          {% endfor %}
+          <label>Note <textarea name="note" maxlength="500"></textarea></label>
+          <button type="submit">Send Sample Enquiry</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {% if page_key == "vacancies" or page_key == "content" %}
+      <section class="operations-card">
+        <h2>{{ "Post Vacancy" if page_key == "vacancies" else "Add " ~ content_type }}</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Title <input name="title" maxlength="160" required></label>
+          <label>Description <textarea name="description" maxlength="{{ 3000 if page_key == 'vacancies' else 2000 }}" required></textarea></label>
+          <button type="submit">Save</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {% if page_key == "users" %}
+      <section class="operations-card">
+        <h2>Create a Staff Account</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="create">
+          <label>Email <input name="email" type="email" maxlength="254" required></label>
+          <label>Temporary password <input name="password" type="password" minlength="12" maxlength="128" required></label>
+          <label>Role <select name="role">{% for role in role_choices %}<option>{{ role }}</option>{% endfor %}</select></label>
+          <button type="submit">Create Account</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {% if page_key == "finance" and can_manage %}
+      <section class="operations-card">
+        <h2>Record Income or Expense</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Type <select name="entry_type"><option value="income">Income</option><option value="expense">Expense</option></select></label>
+          <label>Description <input name="description" maxlength="300" required></label>
+          <label>Category <input name="category" maxlength="100"></label>
+          <label>Amount (KSh) <input name="amount" type="number" min="0.01" step="0.01" required></label>
+          <button type="submit">Record Entry</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {% if page_key in ["reports", "finance"] %}
+      <section>
+        <h2>Financial Totals</h2>
+        {% for total in finance_totals %}<p>{{ total.entry_type }}: KSh {{ "%.2f"|format(total.total) }}</p>{% else %}<p>No financial entries.</p>{% endfor %}
+      </section>
+    {% endif %}
+
+    {% if page_key == "notifications" %}
+      {% for row in records %}
+        <article class="operations-card">
+          <p>{{ row.message }}</p>
+          <small>{{ row.created_at }}{% if row.read_at %} · Read{% else %} · Unread{% endif %}</small>
+          {% if not row.read_at %}
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="notification_id" value="{{ row.id }}">
+              <button type="submit">Mark Read</button>
+            </form>
+          {% endif %}
+        </article>
+      {% else %}
+        <p>No notifications.</p>
+      {% endfor %}
+    {% elif records and page_key not in ["staff", "purchases", "stock", "notifications"] %}
+      <div class="operations-table-wrap">
+        <table class="operations-table">
+          <thead><tr>{% for column in columns %}<th>{{ column.replace("_", " ")|title }}</th>{% endfor %}{% if page_key in ["needs", "applications", "customer_requests", "users", "vacancies", "content"] %}<th>Action</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for row in records %}
+              <tr>
+                {% for column in columns %}<td>{{ row[column] if row[column] is not none else "—" }}</td>{% endfor %}
+                {% if page_key == "needs" and can_approve and row.status == "pending" %}
+                  <td>
+                    <form method="post" action="{{ url_for('operations.decide_need', need_id=row.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input name="note" maxlength="500" placeholder="Decision note">
+                      <button name="decision" value="approved">Approve</button>
+                      <button name="decision" value="rejected">Reject</button>
+                    </form>
+                  </td>
+                {% elif page_key == "applications" %}
+                  <td>
+                    {% if can_download %}<a href="{{ url_for('operations.private_cv', application_id=row.id) }}">Download CV</a>{% endif %}
+                    {% if can_decide and row.status == "submitted" %}
+                      <form method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="application_id" value="{{ row.id }}">
+                        <button name="decision" value="hired">Hire</button>
+                        <button name="decision" value="rejected">Reject</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                {% elif page_key == "customer_requests" %}
+                  <td>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="request_id" value="{{ row.id }}">
+                      <select name="status"><option>open</option><option>in_progress</option><option>resolved</option><option>closed</option></select>
+                      <textarea name="response" maxlength="2000" placeholder="Response">{{ row.response }}</textarea>
+                      <button type="submit">Update</button>
+                    </form>
+                  </td>
+                {% elif page_key == "users" and row.role != "CEO" and row.id != current_user.id %}
+                  <td>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="change_role">
+                      <input type="hidden" name="user_id" value="{{ row.id }}">
+                      <select name="role">{% for role in role_choices %}<option {% if role == row.role %}selected{% endif %}>{{ role }}</option>{% endfor %}</select>
+                      <button type="submit">Change Role</button>
+                    </form>
+                  </td>
+                {% elif page_key == "vacancies" %}
+                  <td>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="toggle">
+                      <input type="hidden" name="vacancy_id" value="{{ row.id }}">
+                      <button type="submit">{{ "Close" if row.active else "Reopen" }}</button>
+                    </form>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="edit">
+                      <input type="hidden" name="vacancy_id" value="{{ row.id }}">
+                      <label>Title <input name="title" maxlength="160" value="{{ row.title }}" required></label>
+                      <label>Description <textarea name="description" maxlength="3000" required>{{ row.description }}</textarea></label>
+                      <button type="submit">Save Vacancy</button>
+                    </form>
+                  </td>
+                {% elif page_key == "content" %}
+                  <td>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="toggle">
+                      <input type="hidden" name="content_id" value="{{ row.id }}">
+                      <button type="submit">{{ "Hide" if row.active else "Publish" }}</button>
+                    </form>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="action" value="edit">
+                      <input type="hidden" name="content_id" value="{{ row.id }}">
+                      <label>Title <input name="title" maxlength="160" value="{{ row.title }}" required></label>
+                      <label>Description <textarea name="description" maxlength="2000" required>{{ row.description }}</textarea></label>
+                      <button type="submit">Save Content</button>
+                    </form>
+                  </td>
+                {% elif page_key == "users" %}
+                  <td>Protected CEO account</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif not records and page_key not in ["staff", "purchases", "stock", "notifications"] %}
+      <p>No records yet.</p>
+    {% endif %}
+
+    {% if page_key == "applications" and records %}
+      <p>CV files are stored privately and only visible to roles with document access.</p>
+    {% endif %}
+  </main>
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+</body>
+</html>

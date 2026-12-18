@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Eponym Bar &amp; Restaurant</title>
+  <link rel="stylesheet" href="{{ url_for('stylesheet') }}">
+</head>
+<body>
+  <header>
+    <h1>Eponym Bar &amp; Restaurant</h1>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="{{ url_for('index') }}">Home</a></li>
+        <li><a href="{{ url_for('menu') }}">Menu</a></li>
+        <li><a href="{{ url_for('rooms') }}">Rooms</a></li>
+        <li><a href="{{ url_for('login') }}" aria-current="page">Login</a></li>
+        <li><a href="{{ url_for('register') }}">Register</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Log in</h2>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <ul>
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" maxlength="254" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" minlength="12" maxlength="128" autocomplete="current-password" required>
+
+        <button type="submit">Login</button>
+      </form>
+
+      <p>Need an account? <a href="{{ url_for('register') }}">Register</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; Eponym Bar &amp; Restaurant. All rights reserved.</p>
+  </footer>
+</body>
+</html>

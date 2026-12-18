@@ -1,0 +1,66 @@
+.homepage {
+  background: #c9e8ee;
+  color: #17333b;
+}
+
+.homepage header {
+  background: #042f40;
+  color: #fff;
+  border-bottom-color: #14566a;
+}
+
+.homepage header h1,
+.homepage header p,
+.homepage header nav a {
+  color: #fff;
+}
+
+.homepage main > .card {
+  border-color: #d7e8eb;
+  background: #fff;
+  color: #17333b;
+  box-shadow: 0 12px 30px rgba(4, 47, 64, 0.12);
+}
+
+.homepage main > .card h2 {
+  color: #042f40;
+}
+
+.homepage main > .card p {
+  color: #435d65;
+}
+
+.homepage .hero {
+  border-color: #14566a;
+}
+
+.homepage .hero-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(2, 24, 34, 0.84) 0%,
+    rgba(2, 24, 34, 0.58) 58%,
+    rgba(2, 24, 34, 0.3) 100%
+  );
+}
+
+.homepage .hero-content h2,
+.homepage .hero-content p {
+  color: #fff;
+}
+
+.homepage .btn {
+  border-color: transparent;
+  background: linear-gradient(110deg, #042f40 0%, #13c5d0 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(4, 47, 64, 0.2);
+}
+
+.homepage .btn:hover {
+  background: linear-gradient(110deg, #064458 0%, #25d4dc 100%);
+  color: #fff;
+}
+
+.homepage footer {
+  background: #042f40;
+  border-top-color: #14566a;
+}

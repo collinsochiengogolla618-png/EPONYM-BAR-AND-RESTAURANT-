@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Stay | Eponym Bar & Restaurant</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #e4f2f5;
+      color: #172a30;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 20px 6%;
+      background: #07505c;
+      border-bottom: 1px solid #087c87;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      color: #fff;
+      font-weight: bold;
+      font-size: 22px;
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    nav a {
+      color: #f5f7f5;
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      color: #14c6cd;
+    }
+
+    main {
+      max-width: 1150px;
+      margin: auto;
+      padding: 50px 24px;
+    }
+
+    .welcome {
+      margin-bottom: 36px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      margin-bottom: 8px;
+    }
+
+    .muted {
+      color: #ceddd5;
+      overflow-wrap: anywhere;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      padding: 28px;
+      border: 1px solid #d5e0e3;
+      border-radius: 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: #07505c;
+    }
+
+    .card p {
+      flex: 1;
+      margin-top: 0;
+      margin-bottom: 24px;
+      color: #60737a;
+    }
+
+    .button,
+    button {
+      display: inline-block;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: linear-gradient(110deg, #07505c, #14c6cd);
+      color: #fff;
+      font: inherit;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .button:hover,
+    button:hover {
+      filter: brightness(1.06);
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #14c6cd;
+      outline-offset: 4px;
+    }
+
+    form {
+      margin: 0;
+    }
+
+    .notice {
+      margin-top: 32px;
+      padding: 18px;
+      border-left: 4px solid #14c6cd;
+      border-radius: 8px;
+      background: #fff;
+      color: #60737a;
+    }
+
+    footer {
+      padding: 24px;
+      text-align: center;
+      color: #60737a;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+
+<body class="page-shell account-page">
+  {% include "_interior_nav.html" %}
+
+  <main>
+    <section class="welcome" aria-labelledby="welcome-title">
+      <h1 id="welcome-title">Welcome to Eponym</h1>
+      <p class="muted">You are signed in as {{ email }} ({{ role }}).</p>
+      <p>Explore our rooms, dining menu, and visitor information.</p>
+      {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+          <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+      {% endwith %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="profile-email">Update email address</label>
+        <input id="profile-email" name="email" type="email" maxlength="254" value="{{ email }}" required>
+        <button class="button" type="submit">Save Profile</button>
+      </form>
+    </section>
+
+    <section class="grid" aria-label="Explore Eponym">
+      <article class="card">
+        <h2>Rooms & Accommodation</h2>
+        <p>
+          Browse our accommodation page for published room details.
+        </p>
+        <a class="button" href="{{ url_for('rooms') }}">
+          View Rooms
+        </a>
+      </article>
+
+      <article class="card">
+        <h2>Food & Drinks</h2>
+        <p>
+          Explore the food and drinks listed on our restaurant menu.
+        </p>
+        <a class="button" href="{{ url_for('menu') }}">
+          Explore Menu
+        </a>
+      </article>
+
+      <article class="card">
+        <h2>Need Assistance?</h2>
+        <p>
+          Ask our website assistant about dining, rooms, and
+          reservation inquiries.
+        </p>
+        <a class="button" href="{{ url_for('chat_page') }}">
+          Open Assistant
+        </a>
+      </article>
+    </section>
+
+    <p class="notice">
+      Browsing does not create a booking or order.
+      Room availability and reservations require confirmation
+      from the restaurant.
+    </p>
+  </main>
+
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Create Account' if registering else 'Log In' }} | Eponym</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background: #e4f2f5;
+      color: #172a30;
+      font-family: Arial, sans-serif;
+    }
+
+    .auth-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: min(100%, 1000px);
+      min-height: 600px;
+      overflow: hidden;
+      border-radius: 28px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(20, 72, 81, 0.2);
+    }
+
+    .auth-form-area {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 48px;
+    }
+
+    .auth-form-view {
+      grid-row: 1;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      justify-self: center;
+      padding: 20px;
+    }
+
+    .auth-form-view[hidden],
+    .panel-copy[hidden] {
+      display: none;
+    }
+
+    .login-view {
+      grid-column: 2;
+    }
+
+    .register-view {
+      grid-column: 1;
+    }
+
+    .brand {
+      margin: 0 0 10px;
+      color: #087c87;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 4vw, 40px);
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: #60737a;
+      line-height: 1.5;
+    }
+
+    .home-link {
+      display: inline-block;
+      margin-bottom: 28px;
+      color: #087c87;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .home-link:hover {
+      text-decoration: underline;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid #d5e0e3;
+      border-radius: 9px;
+      background: #f3f5f6;
+      color: #172a30;
+      font: inherit;
+    }
+
+    input:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #087c87;
+      outline-offset: 3px;
+    }
+
+    .primary-button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 24px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(110deg, #07505c, #12c6cd);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button:hover {
+      filter: brightness(1.06);
+    }
+
+    .hint {
+      display: block;
+      margin-top: 8px;
+      color: #60737a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .flash-messages {
+      margin: 18px 0;
+    }
+
+    .flash-message {
+      margin: 0 0 10px;
+      padding: 12px 14px;
+      border: 1px solid #8fc9ca;
+      border-radius: 8px;
+      background: #e9f8f6;
+      color: #174b4d;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .switch-panel {
+      position: absolute;
+      z-index: 2;
+      inset: 0 auto 0 0;
+      display: grid;
+      width: 50%;
+      place-items: center;
+      padding: 40px;
+      border-radius: 28px 42% 42% 28px / 28px 50% 50% 28px;
+      background: linear-gradient(140deg, #07505c 0%, #087c87 48%, #14c6cd 100%);
+      color: #fff;
+      text-align: center;
+      transition:
+        transform 700ms cubic-bezier(0.65, 0, 0.35, 1),
+        border-radius 700ms cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .is-registering .switch-panel {
+      transform: translateX(100%);
+      border-radius: 42% 28px 28px 42% / 50% 28px 28px 50%;
+    }
+
+    .panel-copy h2 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.5vw, 36px);
+    }
+
+    .panel-copy p {
+      margin: 0 0 24px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .panel-toggle {
+      display: inline-flex;
+      min-width: 170px;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 24px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 160ms ease;
+    }
+
+    .panel-toggle:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    @media (max-width: 700px) {
+      body {
+        display: block;
+        padding: 16px;
+      }
+
+      .auth-card {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        margin: 12px auto;
+        border-radius: 22px;
+      }
+
+      .auth-form-area {
+        display: grid;
+        grid-template-columns: 1fr;
+        padding: 18px;
+      }
+
+      .auth-form-view,
+      .login-view,
+      .register-view {
+        grid-column: 1;
+        grid-row: 1;
+        padding: 22px 10px;
+      }
+
+      .switch-panel,
+      .is-registering .switch-panel {
+        position: relative;
+        inset: auto;
+        order: 2;
+        width: 100%;
+        min-height: 210px;
+        padding: 28px 20px;
+        transform: none;
+        border-radius: 80px 80px 22px 22px / 50px 50px 22px 22px;
+      }
+
+      .home-link {
+        margin-bottom: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+<body>
+  {% set flash_messages = get_flashed_messages() %}
+
+  <main
+    class="auth-card{% if registering %} is-registering{% endif %}"
+    data-auth-card
+  >
+    <div class="auth-form-area">
+      <section
+        class="auth-form-view login-view"
+        data-auth-form="login"
+        aria-labelledby="login-title"
+        {% if registering %}hidden aria-hidden="true"{% endif %}
+      >
+        <a class="home-link" href="{{ url_for('index') }}">Back to Eponym</a>
+        <p class="brand">EPONYM</p>
+        <h1 id="login-title">Log In</h1>
+        <p class="intro">Welcome back. Log in with your email and password.</p>
+
+        {% if not registering and flash_messages %}
+          <div class="flash-messages" role="status" aria-live="polite">
+            {% for message in flash_messages %}
+              <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" {% if registering %}disabled{% endif %}>
+
+          <label for="login-email">Email address</label>
+          <input
+            id="login-email"
+            type="email"
+            name="email"
+            autocomplete="username"
+            maxlength="254"
+            value="{{ request.form.get('email', '') }}"
+            required
+            {% if registering %}disabled{% endif %}
+          >
+
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            minlength="12"
+            maxlength="128"
+            required
+            {% if registering %}disabled{% endif %}
+          >
+
+          <button class="primary-button" type="submit" {% if registering %}disabled{% endif %}>
+            Log In
+          </button>
+        </form>
+      </section>
+
+      <section
+        class="auth-form-view register-view"
+        data-auth-form="register"
+        aria-labelledby="register-title"
+        {% if not registering %}hidden aria-hidden="true"{% endif %}
+      >
+        <a class="home-link" href="{{ url_for('index') }}">Back to Eponym</a>
+        <p class="brand">EPONYM</p>
+        <h1 id="register-title">Create Account</h1>
+        <p class="intro">Register with your email and password.</p>
+
+        {% if registering and flash_messages %}
+          <div class="flash-messages" role="status" aria-live="polite">
+            {% for message in flash_messages %}
+              <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" {% if not registering %}disabled{% endif %}>
+
+          <label for="register-email">Email address</label>
+          <input
+            id="register-email"
+            type="email"
+            name="email"
+            autocomplete="email"
+            maxlength="254"
+            value="{{ request.form.get('email', '') }}"
+            required
+            {% if not registering %}disabled{% endif %}
+          >
+
+          <label for="register-password">Password</label>
+          <input
+            id="register-password"
+            type="password"
+            name="password"
+            autocomplete="new-password"
+            minlength="12"
+            maxlength="128"
+            aria-describedby="password-hint"
+            required
+            {% if not registering %}disabled{% endif %}
+          >
+          <small class="hint" id="password-hint">Use between 12 and 128 characters.</small>
+
+          <button class="primary-button" type="submit" {% if not registering %}disabled{% endif %}>
+            Create Account
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="switch-panel" aria-label="Switch account form">
+      <div class="panel-copy" data-panel-copy="login" {% if registering %}hidden{% endif %}>
+        <h2>Hello, Welcome!</h2>
+        <p>Don't have an account?</p>
+        <a
+          class="panel-toggle"
+          href="{{ url_for('register') }}"
+          data-auth-mode-target="register"
+          aria-controls="register-title"
+        >Register</a>
+      </div>
+
+      <div class="panel-copy" data-panel-copy="register" {% if not registering %}hidden{% endif %}>
+        <h2>Welcome Back!</h2>
+        <p>Already have an account?</p>
+        <a
+          class="panel-toggle"
+          href="{{ url_for('login') }}"
+          data-auth-mode-target="login"
+          aria-controls="login-title"
+        >Log In</a>
+      </div>
+    </aside>
+  </main>
+
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+
+  <script>
+    (() => {
+      const card = document.querySelector("[data-auth-card]");
+      const forms = Array.from(document.querySelectorAll("[data-auth-form]"));
+      const panelCopies = Array.from(document.querySelectorAll("[data-panel-copy]"));
+
+      function setMode(mode) {
+        const registering = mode === "register";
+        card.classList.toggle("is-registering", registering);
+        document.title = registering ? "Create Account | Eponym" : "Log In | Eponym";
+
+        forms.forEach((section) => {
+          const active = section.dataset.authForm === mode;
+          section.hidden = !active;
+          section.setAttribute("aria-hidden", String(!active));
+          section.querySelectorAll("input, button").forEach((control) => {
+            control.disabled = !active;
+          });
+        });
+
+        panelCopies.forEach((copy) => {
+          copy.hidden = copy.dataset.panelCopy !== (registering ? "register" : "login");
+        });
+
+        const email = document.querySelector(
+          `[data-auth-form="${mode}"] input[type="email"]`
+        );
+        email.focus();
+      }
+
+      document.querySelectorAll("[data-auth-mode-target]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          setMode(link.dataset.authModeTarget);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

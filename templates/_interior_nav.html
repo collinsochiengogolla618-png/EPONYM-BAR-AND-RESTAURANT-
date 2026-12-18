@@ -1,0 +1,20 @@
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-brand" href="{{ url_for('index') }}">EPONYM</a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      {% for label, href, _ in navigation_links %}
+        <a href="{{ href }}" {% if href == request.path %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      <a href="{{ url_for('menu', _anchor='location') }}">Location</a>
+      <a href="{{ url_for('menu', _anchor='contact') }}">Contact</a>
+
+      {% if current_user %}
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Log Out</button>
+        </form>
+      {% endif %}
+    </nav>
+  </div>
+</header>

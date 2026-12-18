@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Access Denied | Eponym</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+<body class="page-shell operations-page">
+  {% include "_interior_nav.html" %}
+  <main>
+    <h1>Access denied</h1>
+    <p>Your account does not have permission to open this page.</p>
+    <p><a href="{{ url_for('index') }}">Return to Eponym</a></p>
+  </main>
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eponym Chat Assistant</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #071e18;
+      color: #f5f7f5;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 30px auto;
+      padding: 24px;
+      background: #10382b;
+      border: 1px solid #426658;
+      border-radius: 16px;
+    }
+
+    h1 {
+      color: #e8ce91;
+      line-height: 1.2;
+    }
+
+    a {
+      color: #e8ce91;
+    }
+
+    .notice {
+      color: #d1dfd8;
+      font-size: 14px;
+    }
+
+    #messages {
+      height: 380px;
+      overflow-y: auto;
+      padding: 12px;
+      border: 1px solid #789487;
+      border-radius: 8px;
+      background: #08251c;
+    }
+
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      background: #184735;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      background: #294b61;
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    label {
+      width: 100%;
+      font-weight: bold;
+    }
+
+    input {
+      flex: 1;
+      min-width: 150px;
+      padding: 12px;
+      border: 1px solid #789487;
+      border-radius: 8px;
+      background: #08251c;
+      color: white;
+      font: inherit;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #e8ce91;
+      color: #10271d;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    a:focus-visible,
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #e8ce91;
+      outline-offset: 4px;
+    }
+
+    #status {
+      min-height: 24px;
+      color: #d1dfd8;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+
+<body class="page-shell chat-page">
+  {% include "_interior_nav.html" %}
+  <main class="chat-card">
+    <a href="{{ url_for('index') }}">Back to home</a>
+
+    <h1>Eponym Chat Assistant</h1>
+
+    <p class="notice">
+      AI responses may be inaccurate. Confirm details with our team.
+      Do not share passwords, payment details, or other sensitive information.
+      This assistant cannot confirm bookings.
+    </p>
+
+    <div
+      id="messages"
+      role="log"
+      aria-live="polite"
+      aria-label="Conversation"
+      tabindex="0"
+    ></div>
+
+    <form id="chat-form">
+      <label for="message">Your message</label>
+      <input
+        type="text"
+        id="message"
+        name="message"
+        placeholder="Ask about rooms or dining..."
+        maxlength="2000"
+        required
+      >
+      <button id="send" type="submit">Send</button>
+    </form>
+
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+
+  <script>
+    const form = document.querySelector("#chat-form");
+    const input = document.querySelector("#message");
+    const button = document.querySelector("#send");
+    const messages = document.querySelector("#messages");
+    const status = document.querySelector("#status");
+
+    const history = [];
+
+    function addMessage(label, text, isUser = false) {
+      const paragraph = document.createElement("p");
+      paragraph.className = isUser ? "message user" : "message";
+      paragraph.textContent = label + ": " + text;
+      messages.appendChild(paragraph);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function readJson(response) {
+      try {
+        return await response.json();
+      } catch {
+        throw new Error(
+          "The server returned an unexpected response. Please try again."
+        );
+      }
+    }
+
+    addMessage(
+      "Eponym",
+      "Hello! How can I help with rooms, dining, or reservation questions?"
+    );
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const message = input.value.trim();
+
+      if (!message || button.disabled) {
+        return;
+      }
+
+      addMessage("You", message, true);
+      input.value = "";
+      button.disabled = true;
+      button.textContent = "Waiting...";
+      status.textContent = "Getting a response...";
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45000);
+
+      try {
+        const tokenResponse = await fetch("/api/csrf", {
+          credentials: "same-origin",
+          cache: "no-store",
+          signal: controller.signal
+        });
+
+        const tokenData = await readJson(tokenResponse);
+
+        if (!tokenResponse.ok || !tokenData.csrf_token) {
+          throw new Error(
+            tokenData.error || "Could not obtain a security token."
+          );
+        }
+
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": tokenData.csrf_token
+          },
+          body: JSON.stringify({
+            message: message,
+            history: history.slice(-10)
+          }),
+          signal: controller.signal
+        });
+
+        const data = await readJson(response);
+
+        if (!response.ok) {
+          throw new Error(data.error || "Request failed.");
+        }
+
+        if (typeof data.reply !== "string" || !data.reply.trim()) {
+          throw new Error("No answer received. Please try again.");
+        }
+
+        addMessage("Eponym", data.reply);
+
+        history.push(
+          { role: "user", content: message },
+          { role: "assistant", content: data.reply }
+        );
+
+        if (history.length > 10) {
+          history.splice(0, history.length - 10);
+        }
+      } catch (error) {
+        const notice = error.name === "AbortError"
+          ? "The request timed out. Please try again."
+          : error.message || "Connection failed. Please try again.";
+
+        addMessage("Notice", notice);
+      } finally {
+        clearTimeout(timeout);
+        button.disabled = false;
+        button.textContent = "Send";
+        status.textContent = "";
+        input.focus();
+      }
+    });
+  </script>
+</body>
+</html>

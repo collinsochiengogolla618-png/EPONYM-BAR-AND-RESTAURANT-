@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jobs | Eponym</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+<body class="page-shell operations-page">
+  {% include "_interior_nav.html" %}
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <p class="operations-notice" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    <h1>Jobs at Eponym</h1>
+    <p>View current vacancies and submit an application with your CV.</p>
+    {% for vacancy in vacancies %}
+      <article class="operations-card" id="vacancy-{{ vacancy.id }}">
+        <h2>{{ vacancy.title }}</h2>
+        <p>{{ vacancy.description }}</p>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('operations.apply_for_job', vacancy_id=vacancy.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Name <input name="name" maxlength="120" required></label>
+          <label>Phone <input name="phone" maxlength="40" type="tel" required></label>
+          <label>Email <input name="email" maxlength="254" type="email" required></label>
+          <label>CV (PDF, DOC or DOCX; maximum 5 MB)
+            <input name="cv" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+          </label>
+          <button type="submit">Apply</button>
+        </form>
+      </article>
+    {% else %}
+      <p class="operations-card">There are no current vacancies.</p>
+    {% endfor %}
+  </main>
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+</body>
+</html>

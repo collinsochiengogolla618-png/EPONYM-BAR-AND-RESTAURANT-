@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ dashboard_role }} Dashboard | Eponym</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='interior-pages.css') }}">
+</head>
+<body class="page-shell operations-page">
+  {% include "_interior_nav.html" %}
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}
+        <p class="operations-notice" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    <h1>{{ dashboard_role }} Dashboard</h1>
+    <p>Welcome. Use the menu links available to your role to review your work.</p>
+
+    {% if dashboard_role != "Customer" %}
+      <section class="dashboard-focus" aria-label="{{ dashboard_focus }}">
+        <h2>{{ dashboard_focus }}</h2>
+        <p>{{ dashboard_intro }}</p>
+        <div class="operations-grid dashboard-action-grid">
+          {% for label, href, _ in navigation_links %}
+            {% if label in dashboard_action_labels %}
+              <a class="operations-card operations-link" href="{{ href }}">{{ label }}</a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if dashboard_role in ["Manager", "Deputy Manager", "CEO"] %}
+      <p class="operations-notice">
+        Manager availability: {{ "Away" if is_away else "Available" }}.
+        Deputy Manager approvals are enabled only while the Manager is away.
+      </p>
+    {% endif %}
+
+    <section class="operations-grid" aria-label="Dashboard overview">
+      {% for label, value in statistics.items() %}
+        <article class="operations-card">
+          <h2>{{ label }}</h2>
+          <p class="operations-stat">{{ value }}</p>
+        </article>
+      {% endfor %}
+    </section>
+
+    <section>
+      <h2>Pages available to you</h2>
+      <div class="operations-grid">
+        {% for label, href, _ in navigation_links %}
+          {% if label not in ["Home", "Menu", "Rooms", "Jobs", "Chat", "Login", "Register"] %}
+            <a class="operations-card operations-link" href="{{ href }}">{{ label }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+  {% include "_site_footer.html" %}
+  {% include "_floating_whatsapp.html" %}
+</body>
+</html>
